@@ -7,6 +7,8 @@ import org.hibernate.annotations.DynamicUpdate;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "blogs")
@@ -33,6 +35,8 @@ public class BlogEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cat_id",referencedColumnName = "id",insertable = false,updatable = false)
     private BlogCategoryEntity category;
+    @ManyToMany(mappedBy = "blogFavourites")
+    private Set<ClientEntity> clientFavourites = new HashSet<>();
 
     public String getImageUri(){
         String uri = null;

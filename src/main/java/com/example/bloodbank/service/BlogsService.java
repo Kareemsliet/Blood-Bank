@@ -29,6 +29,7 @@ import java.util.UUID;
 @Slf4j
 public class BlogsService {
 
+    private final String storageDirectory = "uploads/blogs";
     private final BlogRepository blogRepository;
 
     public BlogEntity findById(long id){
@@ -87,20 +88,19 @@ public class BlogsService {
     }
 
     public void uploadImage(BlogEntity blogEntity,MultipartFile image) throws IOException {
-        String storageDir = "src/main/resources/uploads/blogs";
-        Path storagePath = Path.of(storageDir).toAbsolutePath().normalize();
-        if(Files.notExists(storagePath)){
-            Files.createDirectories(storagePath);
+        Path path = Path.of(this.storageDirectory).toAbsolutePath().normalize();
+        if(Files.notExists(path)){
+            Files.createDirectories(path);
         }
 
         if(blogEntity.getImage() != null){
-            Files.deleteIfExists(storagePath.resolve(blogEntity.getImage()));
+            Files.deleteIfExists(path.resolve(blogEntity.getImage()));
         }
 
         String originalFilename = image.getOriginalFilename();
         assert originalFilename != null;
         String newFile = UUID.randomUUID() + originalFilename.substring(originalFilename.lastIndexOf("."));
-        Path newPath = storagePath.resolve(newFile);
+        Path newPath = path.resolve(newFile);
 
         Files.copy(image.getInputStream(),newPath);
 
@@ -112,8 +112,10 @@ public class BlogsService {
     }
 
     public void delete(BlogEntity blogEntity) throws IOException {
-        Path storagePath = Path.of("src/main/resources/uploads/blogs").toAbsolutePath().normalize();
-        Files.deleteIfExists(storagePath.resolve(blogEntity.getImage()));
+        Path path = Path.of(storageDirectory).toAbsolutePath().normalize();
+        if(blogEntity.getImage() != null){
+            Files.deleteIfExists(path.resolve(blogEntity.getImage()));
+        }
         this.blogRepository.delete(blogEntity);
         log.info("Deleted blog with id {}", blogEntity.getId());
     }

@@ -26,7 +26,7 @@ ALTER TABLE clients
     ADD CONSTRAINT FK_CLIENTS_ON_CITY FOREIGN KEY (city_id) REFERENCES cities (id) on delete restrict;
 
 ALTER TABLE blog_client
-    ADD CONSTRAINT fk_blog_client_on_blog_entity FOREIGN KEY (blog_id) REFERENCES blogs (id) on delete restrict;
+    ADD CONSTRAINT fk_blog_client_on_blog_entity FOREIGN KEY (blog_id) REFERENCES blogs (id) on delete cascade;
 
 ALTER TABLE blog_client
     ADD CONSTRAINT fk_blog_client_on_client_entity FOREIGN KEY (client_id) REFERENCES clients (id) on delete cascade;
